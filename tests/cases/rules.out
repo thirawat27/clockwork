@@ -1,0 +1,29 @@
+ping      2026-12-14 08:59:40 10 
+half      2026-12-14 10:29:30 5400 
+report    2026-12-14 09:00:00 30 
+standup   2026-12-15 08:30:00 84630 
+weekend   2026-12-19 10:00:00 435630 
+six       2026-12-14 12:00:00 10830 
+quarter   2026-12-14 09:15:00 930 
+first     2027-01-01 00:00:00 1522830 
+leap      2028-02-29 12:00:00 38199630 
+jan       2027-01-04 07:30:00 1809030 
+either    2026-12-18 08:00:00 342030 
+sunday7   2026-12-20 06:00:00 507630 
+new year  2027-01-01 00:00:00 1522830 
+soon      2026-12-14 09:01:00 90 
+now 2026-12-14 08:59:30
+every 5m              -1  
+every                  0  a rule has two parts or more, such as "every 5m"
+every 5x               0  the time after every ends with s, m, h or d
+every -1s              0  the time after every is like 30s, 5m, 2h or 1d
+daily 25:00            0  the time is like 09:00 (hours and minutes)
+daily 9:15            -1  
+mon-fry 08:00          0  the days are like mon-fri, sat,sun or daily
+cron * * * *           0  a cron line has five parts: minute hour day month weekday
+cron 60 * * * *        0  part 1 of the cron line (60) is not right
+cron */0 * * * *       0  part 1 of the cron line (*/0) is not right
+cron 0 0 * 13 *        0  part 4 of the cron line (13) is not right
+once 2026-02-30 10:00  0  the time after once is like 2026-12-31 23:59
+2000-01-01 00:00:00 86401 -1 
+2099-12-31 23:59:59 1999-12-31 23:00:00
