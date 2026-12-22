@@ -99,7 +99,7 @@ LOOP
 
 ## Time
 
-Times are the local time of the computer. `ClockNow` is the time now as seconds since
+Times are the local time of the computer, through midnight and summer time too. `ClockNow` is the time now as seconds since
 2000-01-01 00:00, `ClockText(seconds)` writes it as `2026-12-14 09:00:00`, and
 `ClockSeconds("2026-12-14 09:00")` reads it back.
 

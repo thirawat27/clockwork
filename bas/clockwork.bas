@@ -23,14 +23,17 @@
 
 CONST cwgMaxJobs = 64
 
-' the jobs: name, rule, next run (seconds since 2000-01-01, local time)
-DIM SHARED cwgN AS LONG, cwgName(1 TO 64) AS STRING, cwgRule(1 TO 64) AS STRING
-DIM SHARED cwgEvery(1 TO 64) AS DOUBLE, cwgCron(1 TO 64) AS STRING
-DIM SHARED cwgNext(1 TO 64) AS DOUBLE, cwgLast(1 TO 64) AS DOUBLE, cwgRuns(1 TO 64) AS LONG
-DIM SHARED cwgPaused(1 TO 64) AS LONG, cwgOnce(1 TO 64) AS LONG
+' the jobs: name, whether it is an "in" job, next run (seconds since
+' 2000-01-01, local time). Place 65 is for JobRuleValid when all 64 are taken.
+DIM SHARED cwgN AS LONG, cwgName(1 TO 65) AS STRING, cwgIn(1 TO 65) AS LONG
+DIM SHARED cwgEvery(1 TO 65) AS DOUBLE, cwgCron(1 TO 65) AS STRING
+DIM SHARED cwgNext(1 TO 65) AS DOUBLE, cwgLast(1 TO 65) AS DOUBLE, cwgRuns(1 TO 65) AS LONG
+DIM SHARED cwgPaused(1 TO 65) AS LONG, cwgOnce(1 TO 65) AS LONG
 
 ' the clock: the job due in this turn, stop, a clock of the program's own
 DIM SHARED cwgDue AS LONG, cwgStop AS LONG, cwgFake AS LONG, cwgFakeNow AS DOUBLE, cwgError AS STRING
+' what to add to TIMER for the time now, and the time cwNow gave last
+DIM SHARED cwgShift AS DOUBLE, cwgSeen AS DOUBLE
 
 '-------------------------------------------------------------------------------
 ' Jobs
@@ -42,7 +45,8 @@ DIM SHARED cwgDue AS LONG, cwgStop AS LONG, cwgFake AS LONG, cwgFakeNow AS DOUBL
 '   "mon-fri 08:30"   "sat,sun 10:00"   "mon 07:00"   on those days
 '   "cron 0 */6 * * *"                               a cron line: minute hour
 '                                                    day month weekday
-'   "once 2026-12-31 23:59"   "in 90s"               one time only
+'   "once 2026-12-31 23:59"   "in 90s"               one time only ("at" is
+'                                                    the same as "once")
 ' A rule that is not right stops the program with a message.
 SUB Job (title AS STRING, rule AS STRING)
     DIM i AS LONG
@@ -59,7 +63,6 @@ END SUB
 FUNCTION JobRuleValid% (rule AS STRING)
     DIM keepN AS LONG
     keepN = cwgN
-    IF cwgN >= cwgMaxJobs THEN JobRuleValid% = 0: EXIT FUNCTION
     cwgName(cwgN + 1) = ""
     JobRuleValid% = cwSetRule(cwgN + 1, rule)
     cwgN = keepN
@@ -76,7 +79,7 @@ SUB JobRemove (title AS STRING)
     i = cwFind(title)
     IF i = 0 THEN EXIT SUB
     FOR k = i TO cwgN - 1
-        cwgName(k) = cwgName(k + 1): cwgRule(k) = cwgRule(k + 1): cwgEvery(k) = cwgEvery(k + 1)
+        cwgName(k) = cwgName(k + 1): cwgIn(k) = cwgIn(k + 1): cwgEvery(k) = cwgEvery(k + 1)
         cwgCron(k) = cwgCron(k + 1): cwgNext(k) = cwgNext(k + 1): cwgLast(k) = cwgLast(k + 1)
         cwgRuns(k) = cwgRuns(k + 1): cwgPaused(k) = cwgPaused(k + 1): cwgOnce(k) = cwgOnce(k + 1)
     NEXT
@@ -100,14 +103,15 @@ SUB JobResume (title AS STRING)
     DIM i AS LONG
     i = cwFind(title)
     IF i = 0 THEN EXIT SUB
-    IF cwgPaused(i) THEN cwgPaused(i) = 0: cwSchedule i, ClockNow
+    IF cwgPaused(i) THEN cwgPaused(i) = 0: cwSchedule i, cwNow
 END SUB
 
-' Makes the job due at once, in the next turn of the loop.
+' Makes the job due at once, in the next turn of the loop. A one-time job is
+' done after that; a paused job stays paused.
 SUB JobRunNow (title AS STRING)
     DIM i AS LONG
     i = cwFind(title)
-    IF i THEN cwgNext(i) = ClockNow
+    IF i THEN cwgNext(i) = cwNow
 END SUB
 
 ' -1 when there is a job with that name.
@@ -125,22 +129,24 @@ END FUNCTION
 ' When the job is due next: "2026-12-14 09:00:00"; "" when never (paused,
 ' done, or no such job).
 FUNCTION NextRun$ (title AS STRING)
-    DIM i AS LONG
+    DIM i AS LONG, now AS DOUBLE
     i = cwFind(title)
     NextRun$ = ""
     IF i = 0 THEN EXIT FUNCTION
+    now = cwNow
     IF cwgPaused(i) OR cwgNext(i) < 0 THEN EXIT FUNCTION
     NextRun$ = ClockText$(cwgNext(i))
 END FUNCTION
 
 ' Seconds until the job is due (0 when it is due now); -1 when never.
 FUNCTION SecondsToRun# (title AS STRING)
-    DIM i AS LONG, t AS DOUBLE
+    DIM i AS LONG, t AS DOUBLE, now AS DOUBLE
     i = cwFind(title)
     SecondsToRun# = -1
     IF i = 0 THEN EXIT FUNCTION
+    now = cwNow
     IF cwgPaused(i) OR cwgNext(i) < 0 THEN EXIT FUNCTION
-    t = cwgNext(i) - ClockNow
+    t = cwgNext(i) - now
     IF t < 0 THEN t = 0
     SecondsToRun# = t
 END FUNCTION
@@ -201,7 +207,7 @@ FUNCTION ClockPoll%
     ClockPoll% = 0
     cwgDue = 0
     IF cwgStop THEN EXIT FUNCTION
-    now = ClockNow
+    now = cwNow
     FOR i = 1 TO cwgN
         IF NOT cwgPaused(i) AND cwgNext(i) >= 0 AND cwgNext(i) <= now + 0.0005 THEN
             IF best = 0 THEN
@@ -243,12 +249,25 @@ END SUB
 ' The time now, as seconds since 2000-01-01 00:00 local time (with
 ' milliseconds). ClockSetTime gives the program a clock of its own.
 FUNCTION ClockNow#
-    DIM d1 AS STRING, d2 AS STRING, t AS DOUBLE
+    DIM d1 AS STRING, d2 AS STRING, h AS STRING, t AS DOUBLE, whole AS DOUBLE, n AS DOUBLE
     IF cwgFake THEN ClockNow# = cwgFakeNow: EXIT FUNCTION
     DO
-        d1 = DATE$: t = TIMER(.001): d2 = DATE$
+        d1 = DATE$: t = TIMER(.001): h = TIME$: d2 = DATE$
     LOOP UNTIL d1 = d2
-    ClockNow# = cwDays(VAL(RIGHT$(d1, 4)), VAL(LEFT$(d1, 2)), VAL(MID$(d1, 4, 2))) * 86400# + t
+    ' DATE$ and TIME$ follow the clock of the computer (midnight, summer time,
+    ' a clock that is set) but only have seconds; TIMER has the part of a
+    ' second, but counts on from when the program started and does not follow.
+    whole = cwDays(VAL(RIGHT$(d1, 4)), VAL(LEFT$(d1, 2)), VAL(MID$(d1, 4, 2))) * 86400#
+    whole = whole + VAL(LEFT$(h, 2)) * 3600# + VAL(MID$(h, 4, 2)) * 60# + VAL(RIGHT$(h, 2))
+    n = t + cwgShift
+    SELECT CASE INT(n) - whole
+        CASE 0
+        CASE -1: n = whole ' the two change seconds a moment apart
+        CASE 1: n = whole + 0.999999
+        CASE ELSE: n = whole + (n - INT(n))
+    END SELECT
+    cwgShift = n - t
+    ClockNow# = n
 END FUNCTION
 
 ' Seconds since 2000-01-01 as "2026-12-14 09:00:00" (local time).
@@ -261,17 +280,18 @@ FUNCTION ClockText$ (seconds AS DOUBLE)
 END FUNCTION
 
 ' "2026-12-14 09:00" or "2026-12-14 09:00:30" or "2026-12-14" as seconds
-' since 2000-01-01; -1 when it is not a date.
+' since 2000-01-01 (below 0 before that); -1 when it is not a date.
 FUNCTION ClockSeconds# (text AS STRING)
     DIM t AS STRING, y AS LONG, m AS LONG, d AS LONG, hh AS LONG, mm AS LONG, ss AS LONG
     t = LTRIM$(RTRIM$(text))
     ClockSeconds# = -1
     IF LEN(t) <> 10 AND LEN(t) <> 16 AND LEN(t) <> 19 THEN EXIT FUNCTION
     IF MID$(t, 5, 1) <> "-" OR MID$(t, 8, 1) <> "-" THEN EXIT FUNCTION
+    IF NOT cwIsDigits(LEFT$(t, 4) + MID$(t, 6, 2) + MID$(t, 9, 2)) THEN EXIT FUNCTION
     y = VAL(LEFT$(t, 4)): m = VAL(MID$(t, 6, 2)): d = VAL(MID$(t, 9, 2))
     IF y < 1 OR m < 1 OR m > 12 OR d < 1 OR d > cwMonthDays(y, m) THEN EXIT FUNCTION
     IF LEN(t) >= 16 THEN
-        IF MID$(t, 11, 1) <> " " AND MID$(t, 11, 1) <> "T" THEN EXIT FUNCTION
+        IF MID$(t, 11, 1) <> " " AND UCASE$(MID$(t, 11, 1)) <> "T" THEN EXIT FUNCTION
         IF NOT cwClock(MID$(t, 12), hh, mm, ss) THEN EXIT FUNCTION
     END IF
     ClockSeconds# = cwDays(y, m, d) * 86400# + hh * 3600# + mm * 60# + ss
@@ -282,10 +302,15 @@ END FUNCTION
 ' instead of sleeping. ClockSetTime "" goes back to the real clock.
 SUB ClockSetTime (when AS STRING)
     DIM s AS DOUBLE, i AS LONG
-    IF when = "" THEN cwgFake = 0: EXIT SUB
-    s = ClockSeconds#(when)
-    IF s < 0 THEN PRINT "clockwork: ClockSetTime " + when + " is not a date": SYSTEM 1
-    cwgFake = -1: cwgFakeNow = s
+    IF when = "" THEN
+        IF NOT cwgFake THEN EXIT SUB
+        cwgFake = 0: s = ClockNow
+    ELSE
+        s = ClockSeconds#(when)
+        IF s < 0 THEN PRINT "clockwork: ClockSetTime " + when + " is not a date": SYSTEM 1
+        cwgFake = -1: cwgFakeNow = s
+    END IF
+    cwgSeen = s
     FOR i = 1 TO cwgN
         IF NOT cwgOnce(i) THEN cwSchedule i, s
     NEXT
@@ -299,6 +324,31 @@ END SUB
 '-------------------------------------------------------------------------------
 ' The module's own
 '-------------------------------------------------------------------------------
+
+' The time now, for the jobs. When the clock went back (the end of summer
+' time, a clock that was set), what counts from a moment (every, in) goes back
+' with it, and a cron line is looked up again. But a job at fixed hours does not
+' run twice in the hour that comes twice: up to 3 hours it keeps its time.
+FUNCTION cwNow#
+    DIM now AS DOUBLE, back AS DOUBLE, i AS LONG, f(1 TO 5) AS STRING
+    now = ClockNow
+    back = cwgSeen - now
+    cwgSeen = now
+    IF back > 1.5 THEN
+        FOR i = 1 TO cwgN
+            IF cwgNext(i) >= 0 THEN
+                IF cwgCron(i) <> "" THEN
+                    IF NOT cwFields(cwgCron(i), f()) THEN f(2) = ""
+                    IF f(2) = "*" OR back > 10800 THEN cwSchedule i, now
+                ELSEIF cwgIn(i) OR NOT cwgOnce(i) THEN
+                    cwgNext(i) = cwgNext(i) - back
+                    IF cwgNext(i) < now THEN cwgNext(i) = now
+                END IF
+            END IF
+        NEXT
+    END IF
+    cwNow# = now
+END FUNCTION
 
 FUNCTION cwFind& (title AS STRING)
     DIM i AS LONG
@@ -331,7 +381,7 @@ FUNCTION cwSetRule% (i AS LONG, rule AS STRING)
     sp = INSTR(r, " ")
     IF sp = 0 THEN cwgError = "a rule has two parts or more, such as " + CHR$(34) + "every 5m" + CHR$(34): EXIT FUNCTION
     w = LEFT$(r, sp - 1): rest = MID$(r, sp + 1)
-    cwgEvery(i) = 0: cwgCron(i) = "": cwgOnce(i) = 0
+    cwgEvery(i) = 0: cwgCron(i) = "": cwgOnce(i) = 0: cwgIn(i) = 0
     SELECT CASE w
         CASE "every", "in"
             u = RIGHT$(rest, 1)
@@ -344,7 +394,7 @@ FUNCTION cwSetRule% (i AS LONG, rule AS STRING)
                 CASE "d": cwgEvery(i) = n * 86400
                 CASE ELSE: cwgError = "the time after " + w + " ends with s, m, h or d": EXIT FUNCTION
             END SELECT
-            IF w = "in" THEN cwgOnce(i) = -1: cwgNext(i) = ClockNow + cwgEvery(i): cwgEvery(i) = 0
+            IF w = "in" THEN cwgOnce(i) = -1: cwgIn(i) = -1: cwgNext(i) = cwNow + cwgEvery(i): cwgEvery(i) = 0
         CASE "cron"
             IF NOT cwCronValid(rest) THEN EXIT FUNCTION
             cwgCron(i) = rest
@@ -363,9 +413,8 @@ FUNCTION cwSetRule% (i AS LONG, rule AS STRING)
             IF NOT cwCronValid(cr) THEN cwgError = "the days are like mon-fri, sat,sun or daily": EXIT FUNCTION
             cwgCron(i) = cr
     END SELECT
-    cwgRule(i) = rule
     cwgPaused(i) = 0
-    IF NOT cwgOnce(i) THEN cwSchedule i, ClockNow
+    IF NOT cwgOnce(i) THEN cwSchedule i, cwNow
     cwSetRule% = -1
 END FUNCTION
 
@@ -478,7 +527,7 @@ FUNCTION cwSet$ (spec AS STRING, lo AS LONG, hi AS LONG, kind AS LONG)
         stp = 1
         sl = INSTR(part, "/")
         IF sl THEN
-            IF NOT cwIsNumber(MID$(part, sl + 1)) THEN EXIT FUNCTION
+            IF NOT cwIsDigits(MID$(part, sl + 1)) OR LEN(part) - sl > 4 THEN EXIT FUNCTION
             stp = VAL(MID$(part, sl + 1)): part = LEFT$(part, sl - 1)
             IF stp < 1 THEN EXIT FUNCTION
         END IF
@@ -507,7 +556,7 @@ END FUNCTION
 FUNCTION cwValue& (text AS STRING, kind AS LONG)
     DIM p AS LONG
     cwValue& = -1
-    IF cwIsNumber(text) THEN cwValue& = VAL(text): EXIT FUNCTION
+    IF cwIsDigits(text) AND LEN(text) <= 4 THEN cwValue& = VAL(text): EXIT FUNCTION
     IF LEN(text) <> 3 THEN EXIT FUNCTION
     IF kind = 4 THEN
         p = INSTR("janfebmaraprmayjunjulaugsepoctnovdec", text)
@@ -518,14 +567,21 @@ FUNCTION cwValue& (text AS STRING, kind AS LONG)
     END IF
 END FUNCTION
 
+' Digits with at most one point.
 FUNCTION cwIsNumber% (text AS STRING)
+    DIM p AS LONG
+    p = INSTR(text, ".")
+    IF p THEN cwIsNumber% = cwIsDigits(LEFT$(text, p - 1) + MID$(text, p + 1)) ELSE cwIsNumber% = cwIsDigits(text)
+END FUNCTION
+
+FUNCTION cwIsDigits% (text AS STRING)
     DIM i AS LONG
-    cwIsNumber% = 0
+    cwIsDigits% = 0
     IF text = "" THEN EXIT FUNCTION
     FOR i = 1 TO LEN(text)
-        IF INSTR("0123456789.", MID$(text, i, 1)) = 0 THEN EXIT FUNCTION
+        IF INSTR("0123456789", MID$(text, i, 1)) = 0 THEN EXIT FUNCTION
     NEXT
-    cwIsNumber% = -1
+    cwIsDigits% = -1
 END FUNCTION
 
 ' Reads HH:MM or HH:MM:SS.
@@ -537,7 +593,7 @@ FUNCTION cwClock% (text AS STRING, hh AS LONG, mm AS LONG, ss AS LONG)
     IF LEN(t) = 5 THEN t = t + ":00"
     IF LEN(t) <> 8 THEN EXIT FUNCTION
     IF MID$(t, 3, 1) <> ":" OR MID$(t, 6, 1) <> ":" THEN EXIT FUNCTION
-    IF NOT cwIsNumber(LEFT$(t, 2) + MID$(t, 4, 2) + RIGHT$(t, 2)) THEN EXIT FUNCTION
+    IF NOT cwIsDigits(LEFT$(t, 2) + MID$(t, 4, 2) + RIGHT$(t, 2)) THEN EXIT FUNCTION
     hh = VAL(LEFT$(t, 2)): mm = VAL(MID$(t, 4, 2)): ss = VAL(RIGHT$(t, 2))
     IF hh > 23 OR mm > 59 OR ss > 59 THEN EXIT FUNCTION
     cwClock% = -1

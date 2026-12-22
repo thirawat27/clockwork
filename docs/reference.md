@@ -13,7 +13,7 @@ are the module's own and may change.
 | `JobRemove name$` | |
 | `JobPause name$` | not due until `JobResume` |
 | `JobResume name$` | due again on its rule, counted from now |
-| `JobRunNow name$` | due in the next turn of the loop |
+| `JobRunNow name$` | due in the next turn of the loop. A one-time job is done after that; a paused job stays paused |
 | `JobExists(name$)` | -1 or 0 |
 | `JobRuns(name$)` | how many times it was due |
 | `NextRun(name$)` | `YYYY-MM-DD HH:MM:SS`; `""` when it is paused, done or not there |
@@ -31,7 +31,7 @@ Letters may be in any case. Extra spaces are allowed.
 | `daily HH:MM` | every day |
 | `DAYS HH:MM` | DAYS is a cron weekday field: `mon-fri`, `sat,sun`, `mon`, `1-5` |
 | `cron M H D MON W` | the first whole minute that matches |
-| `once YYYY-MM-DD HH:MM[:SS]` | once; a time that has passed is due at once |
+| `once YYYY-MM-DD HH:MM[:SS]` | once; a time that has passed is due at once. `at` is the same as `once` |
 | `in N` + `s`, `m`, `h` or `d` | once, N after it was added |
 
 Cron fields: minute 0-59, hour 0-23, day 1-31, month 1-12 or `jan`-`dec`, weekday 0-7 or
@@ -55,12 +55,18 @@ same time, the one added first. After a turn, an interval job is due again `N` a
 and a cron job at the next matching minute after it: runs missed while the computer slept are not
 made up.
 
+When the clock of the computer goes back (the end of summer time, or a clock that was set),
+`every` and `in` jobs keep the time they had left, and cron lines with `*` as the hour go on in the
+new time. Jobs at fixed hours keep their next run when it went back by up to 3 hours, so
+`daily 01:30` does not run twice in that night; after more than that they are looked up again. When
+it goes forward, a job whose time was skipped is due at once.
+
 ## Time
 
 | | |
 |---|---|
-| `ClockNow` | seconds since 2000-01-01 00:00 local time, with milliseconds |
+| `ClockNow` | seconds since 2000-01-01 00:00 local time, with milliseconds. It follows `DATE$` and `TIME$`: midnight, summer time and a clock that is set (also with `TIME$ =` in the program) |
 | `ClockText(seconds#)` | `YYYY-MM-DD HH:MM:SS` |
-| `ClockSeconds(text$)` | reads `YYYY-MM-DD`, `YYYY-MM-DD HH:MM` or `YYYY-MM-DD HH:MM:SS` (`T` in place of the space too); -1 when it is not a date |
-| `ClockSetTime when$` | a clock of the program's own that starts at `when$`; `ClockWait` jumps to the next job instead of sleeping. The jobs that repeat are counted again from that time. `ClockSetTime ""` goes back to the real clock |
+| `ClockSeconds(text$)` | reads `YYYY-MM-DD`, `YYYY-MM-DD HH:MM` or `YYYY-MM-DD HH:MM:SS` (`T` in place of the space too); -1 when it is not a date. Times before 2000 are below 0, so -1 is also 1999-12-31 23:59:59 |
+| `ClockSetTime when$` | a clock of the program's own that starts at `when$`; `ClockWait` jumps to the next job instead of sleeping. The jobs that repeat are counted again from that time. From the year 2000 on. `ClockSetTime ""` goes back to the real clock, and the jobs that repeat are counted again from now |
 | `ClockAdvance seconds#` | moves the program's own clock |
