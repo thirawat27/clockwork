@@ -31,6 +31,24 @@ qbit install clockwork          # from the registry
 qbit install ./clockwork        # or from a copy of this repository
 ```
 
+## Showcase
+
+[`week`](examples/week.bas) runs a week of a shop in a second, on a clock of its own (the middle of the week
+is left out here):
+
+```text
+2026-12-14 08:00:00  open
+2026-12-14 10:00:00  stock
+2026-12-14 15:00:00  stock
+2026-12-14 20:00:00  close
+2026-12-14 23:30:00  backup
+...
+2026-12-19 23:30:00  backup
+2026-12-20 18:00:00  accounts
+
+The shop opened 6 times; the stock was counted 12 times.
+```
+
 ## Examples
 
 | | |

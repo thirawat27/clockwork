@@ -31,6 +31,23 @@ qbit install clockwork          # จากทะเบียนกลาง
 qbit install ./clockwork        # หรือจากสำเนาของ repo นี้
 ```
 
+## Showcase
+
+[`week`](examples/week.bas) จำลองร้านค้าหนึ่งสัปดาห์ภายในหนึ่งวินาที ด้วยนาฬิกาของโปรแกรมเอง (ตัดช่วงกลางสัปดาห์ออก):
+
+```text
+2026-12-14 08:00:00  open
+2026-12-14 10:00:00  stock
+2026-12-14 15:00:00  stock
+2026-12-14 20:00:00  close
+2026-12-14 23:30:00  backup
+...
+2026-12-19 23:30:00  backup
+2026-12-20 18:00:00  accounts
+
+The shop opened 6 times; the stock was counted 12 times.
+```
+
 ## ตัวอย่าง
 
 | | |
