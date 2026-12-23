@@ -14,7 +14,7 @@ FOR i = 1 TO JobCount
 NEXT
 
 DO WHILE ClockWait
-    t$ = MID$(ClockText(ClockNow), 12, 5)
+    t$ = ClockText(ClockNow, "time")
     IF Due("water") THEN PRINT t$; "  Drink some water."
     IF Due("stretch") THEN PRINT t$; "  Stand up and stretch."
     IF Due("lunch") THEN PRINT t$; "  Lunch time!": BEEP

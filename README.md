@@ -100,7 +100,8 @@ LOOP
 ## Time
 
 Times are the local time of the computer, through midnight and summer time too. `ClockNow` is the time now as seconds since
-2000-01-01 00:00, `ClockText(seconds)` writes it as `2026-12-14 09:00:00`, and
+2000-01-01 00:00, `ClockText(seconds)` writes it as `2026-12-14 09:00:00` (`ClockText` alone: now;
+`ClockText(seconds, "time")`: `09:00`; `"date"`: `2026-12-14`), and
 `ClockSeconds("2026-12-14 09:00")` reads it back.
 
 ## Tests and demos: a clock of your own

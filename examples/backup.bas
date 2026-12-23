@@ -10,7 +10,7 @@ PRINT "The first backup is at "; NextRun("backup"); ". Ctrl+C to stop."
 DO WHILE ClockWait
     IF Due("backup") THEN
         IF NOT _DIREXISTS(folder) THEN MKDIR folder
-        target$ = folder + "/" + LEFT$(ClockText(ClockNow), 10) + "-" + source
+        target$ = folder + "/" + ClockText(ClockNow, "date") + "-" + source
         IF _FILEEXISTS(source) THEN
             OPEN source FOR BINARY AS #1: bytes$ = SPACE$(LOF(1)): GET #1, , bytes$: CLOSE #1
             OPEN target$ FOR BINARY AS #1: PUT #1, , bytes$: CLOSE #1

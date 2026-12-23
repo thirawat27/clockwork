@@ -103,7 +103,10 @@ SUB JobResume (title AS STRING)
     DIM i AS LONG
     i = cwFind(title)
     IF i = 0 THEN EXIT SUB
-    IF cwgPaused(i) THEN cwgPaused(i) = 0: cwSchedule i, cwNow
+    IF NOT cwgPaused(i) THEN EXIT SUB
+    cwgPaused(i) = 0
+    ' (a one-time job that is done stays done)
+    IF cwgNext(i) >= 0 OR NOT cwgOnce(i) THEN cwSchedule i, cwNow
 END SUB
 
 ' Makes the job due at once, in the next turn of the loop. A one-time job is
@@ -270,13 +273,20 @@ FUNCTION ClockNow#
     ClockNow# = n
 END FUNCTION
 
-' Seconds since 2000-01-01 as "2026-12-14 09:00:00" (local time).
-FUNCTION ClockText$ (seconds AS DOUBLE)
-    DIM d AS LONG, s AS LONG, y AS LONG, m AS LONG, dd AS LONG
+' Seconds since 2000-01-01 as "2026-12-14 09:00:00" (local time); now when they are
+' left out. part: "date" for 2026-12-14, "time" for 09:00.
+FUNCTION ClockText$ (OPTIONAL seconds AS DOUBLE = -1D300, OPTIONAL part AS STRING = "")
+    DIM d AS LONG, s AS LONG, y AS LONG, m AS LONG, dd AS LONG, t AS STRING
+    IF seconds = -1D300 THEN seconds = cwNow
     d = INT(seconds / 86400#)
     s = INT(seconds - d * 86400#)
     cwCivil d, y, m, dd
-    ClockText$ = LTRIM$(STR$(y)) + "-" + cw2$(m) + "-" + cw2$(dd) + " " + cw2$(s \ 3600) + ":" + cw2$((s \ 60) MOD 60) + ":" + cw2$(s MOD 60)
+    t = RIGHT$("000" + LTRIM$(STR$(y)), 4 - (y > 9999)) + "-" + cw2$(m) + "-" + cw2$(dd) + " " + cw2$(s \ 3600) + ":" + cw2$((s \ 60) MOD 60) + ":" + cw2$(s MOD 60)
+    SELECT CASE LCASE$(part)
+        CASE "date": t = LEFT$(t, LEN(t) - 9)
+        CASE "time": t = MID$(t, LEN(t) - 7, 5)
+    END SELECT
+    ClockText$ = t
 END FUNCTION
 
 ' "2026-12-14 09:00" or "2026-12-14 09:00:30" or "2026-12-14" as seconds
@@ -301,7 +311,8 @@ END FUNCTION
 ' 08:59"), for tests and demos: ClockWait then jumps to the next job at once
 ' instead of sleeping. ClockSetTime "" goes back to the real clock.
 SUB ClockSetTime (when AS STRING)
-    DIM s AS DOUBLE, i AS LONG
+    DIM s AS DOUBLE, was AS DOUBLE, i AS LONG
+    was = cwNow
     IF when = "" THEN
         IF NOT cwgFake THEN EXIT SUB
         cwgFake = 0: s = ClockNow
@@ -312,7 +323,11 @@ SUB ClockSetTime (when AS STRING)
     END IF
     cwgSeen = s
     FOR i = 1 TO cwgN
-        IF NOT cwgOnce(i) THEN cwSchedule i, s
+        IF NOT cwgOnce(i) THEN
+            cwSchedule i, s
+        ELSEIF cwgIn(i) AND cwgNext(i) >= 0 THEN
+            cwgNext(i) = cwgNext(i) - was + s ' it still has as long to wait
+        END IF
     NEXT
 END SUB
 
@@ -394,7 +409,7 @@ FUNCTION cwSetRule% (i AS LONG, rule AS STRING)
                 CASE "d": cwgEvery(i) = n * 86400
                 CASE ELSE: cwgError = "the time after " + w + " ends with s, m, h or d": EXIT FUNCTION
             END SELECT
-            IF w = "in" THEN cwgOnce(i) = -1: cwgIn(i) = -1: cwgNext(i) = cwNow + cwgEvery(i): cwgEvery(i) = 0
+            IF w = "in" THEN cwgOnce(i) = -1: cwgIn(i) = -1: cwgNext(i) = cwNow + cwgEvery(i)
         CASE "cron"
             IF NOT cwCronValid(rest) THEN EXIT FUNCTION
             cwgCron(i) = rest

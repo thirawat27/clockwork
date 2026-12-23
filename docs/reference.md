@@ -12,7 +12,7 @@ are the module's own and may change.
 | `JobRuleError` | why the last rule was not right, `""` when it was |
 | `JobRemove name$` | |
 | `JobPause name$` | not due until `JobResume` |
-| `JobResume name$` | due again on its rule, counted from now |
+| `JobResume name$` | due again on its rule, counted from now (an `in 10m` job in 10 minutes). A `once` job whose time went by in the pause is due at once |
 | `JobRunNow name$` | due in the next turn of the loop. A one-time job is done after that; a paused job stays paused |
 | `JobExists(name$)` | -1 or 0 |
 | `JobRuns(name$)` | how many times it was due |
@@ -66,7 +66,7 @@ it goes forward, a job whose time was skipped is due at once.
 | | |
 |---|---|
 | `ClockNow` | seconds since 2000-01-01 00:00 local time, with milliseconds. It follows `DATE$` and `TIME$`: midnight, summer time and a clock that is set (also with `TIME$ =` in the program) |
-| `ClockText(seconds#)` | `YYYY-MM-DD HH:MM:SS` |
+| `ClockText([seconds#[, part$]])` | `YYYY-MM-DD HH:MM:SS`; with `part$` `"date"` only `YYYY-MM-DD`, with `"time"` only `HH:MM`. Without `seconds#`: now |
 | `ClockSeconds(text$)` | reads `YYYY-MM-DD`, `YYYY-MM-DD HH:MM` or `YYYY-MM-DD HH:MM:SS` (`T` in place of the space too); -1 when it is not a date. Times before 2000 are below 0, so -1 is also 1999-12-31 23:59:59 |
-| `ClockSetTime when$` | a clock of the program's own that starts at `when$`; `ClockWait` jumps to the next job instead of sleeping. The jobs that repeat are counted again from that time. From the year 2000 on. `ClockSetTime ""` goes back to the real clock, and the jobs that repeat are counted again from now |
+| `ClockSetTime when$` | a clock of the program's own that starts at `when$`; `ClockWait` jumps to the next job instead of sleeping. The jobs that repeat are counted again from that time, and an `in` job keeps the time it still has to wait. From the year 2000 on. `ClockSetTime ""` goes back to the real clock, and the jobs that repeat are counted again from now |
 | `ClockAdvance seconds#` | moves the program's own clock |
