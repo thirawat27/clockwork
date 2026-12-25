@@ -1,0 +1,154 @@
+every 1h
+   every hour
+   ทุกชั่วโมง
+every 90s
+   every 1 minute 30 seconds
+   ทุก 1 นาที 30 วินาที
+every 1.5h
+   every 1 hour 30 minutes
+   ทุก 1 ชั่วโมง 30 นาที
+every 1d
+   every day
+   ทุกวัน
+every 0.5s
+   every 0.5 seconds
+   ทุก 0.5 วินาที
+in 1h30m
+   once, after 1 hour 30 minutes
+   ครั้งเดียว อีก 1 ชั่วโมง 30 นาที
+once 2026-12-31 23:59
+   once, 31 December 2026 23:59
+   ครั้งเดียว วันที่ 31 ธันวาคม 2569 เวลา 23:59 น.
+once 18:30
+   once, the next time it is 18:30
+   ครั้งเดียว เมื่อถึงเวลา 18:30 น. ครั้งถัดไป
+manual
+   only when the program says so
+   เมื่อโปรแกรมสั่งเท่านั้น
+daily 09:00
+   at 09:00, every day
+   เวลา 09:00 น. ทุกวัน
+daily 09:00,18:30:15
+   at 09:00, 18:30:15, every day
+   เวลา 09:00, 18:30:15 น. ทุกวัน
+mon-fri 08:30
+   at 08:30, Monday to Friday
+   เวลา 08:30 น. วันจันทร์ถึงวันศุกร์
+sat,sun 10:00
+   at 10:00, Saturday, Sunday
+   เวลา 10:00 น. วันเสาร์, วันอาทิตย์
+workdays 08:30
+   at 08:30, on working days
+   เวลา 08:30 น. ในวันทำงาน
+fri-mon 07:00
+   at 07:00, Monday, Friday to Sunday
+   เวลา 07:00 น. วันจันทร์, วันศุกร์ถึงวันอาทิตย์
+monthly 1,15,last 09:00
+   at 09:00, day 1, 15 of the month, or the last day of the month
+   เวลา 09:00 น. วันที่ 1, 15 ของเดือน หรือวันสุดท้ายของเดือน
+monthly first mon 09:00
+   at 09:00, the first Monday of the month
+   เวลา 09:00 น. วันจันทร์ที่ 1 ของเดือน
+monthly last fri 17:00
+   at 17:00, the last Friday of the month
+   เวลา 17:00 น. วันศุกร์สุดท้ายของเดือน
+monthly last workday 17:00
+   at 17:00, the last working day of the month
+   เวลา 17:00 น. วันทำงานสุดท้ายของเดือน
+monthly first workday 08:00
+   at 08:00, the first working day of the month
+   เวลา 08:00 น. วันทำงานแรกของเดือน
+yearly 12-31,04-13 23:59
+   at 23:59, every year on 31 December, 13 April
+   เวลา 23:59 น. ทุกปี วันที่ 31 ธันวาคม, 13 เมษายน
+cron 0 */6 * * *
+   at 00:00, 06:00, 12:00, 18:00, every day
+   เวลา 00:00, 06:00, 12:00, 18:00 น. ทุกวัน
+cron */15 * * * *
+   every 15 minutes
+   ทุก 15 นาที
+cron 0 */2 * * *
+   every 2 hours
+   ทุก 2 ชั่วโมง
+cron * * * * *
+   every minute
+   ทุกนาที
+cron 30 * * * *
+   at minute 30 of every hour
+   ที่นาที 30 ของทุกชั่วโมง
+cron 15,45 9-17 * * 1-5
+   at minute 15, 45 of the hours 9 to 17, Monday to Friday
+   ที่นาที 15, 45 ของชั่วโมงที่ 9 ถึง 17 วันจันทร์ถึงวันศุกร์
+cron 0 9-17 * * *
+   at minute 0 of the hours 9 to 17
+   ที่นาที 0 ของชั่วโมงที่ 9 ถึง 17
+cron 0 8 13 * fri
+   at 08:00, day 13 of the month, or Friday
+   เวลา 08:00 น. วันที่ 13 ของเดือน หรือวันศุกร์
+cron 30 7 * jan,jun-aug mon
+   at 07:30, Monday in January, June to August
+   เวลา 07:30 น. วันจันทร์ ในเดือนมกราคม, มิถุนายนถึงสิงหาคม
+cron */10 * * * * *
+   every 10 seconds
+   ทุก 10 วินาที
+cron 5,10 30 9 * * *
+   at second 5, 10 in minute 30 in hour 9
+   ที่วินาที 5, 10 ในนาทีที่ 30 ในชั่วโมงที่ 9
+cron 0 0 L-3 * *
+   at 00:00, 3 days before the last day of the month
+   เวลา 00:00 น. 3 วันก่อนวันสุดท้ายของเดือน
+cron 0 0 L-1 * *
+   at 00:00, 1 day before the last day of the month
+   เวลา 00:00 น. 1 วันก่อนวันสุดท้ายของเดือน
+cron 0 9 15W * *
+   at 09:00, the day from Monday to Friday nearest to day 15
+   เวลา 09:00 น. วันจันทร์ถึงวันศุกร์ที่ใกล้วันที่ 15 ที่สุด
+cron 0 9 LW * *
+   at 09:00, the last day from Monday to Friday of the month
+   เวลา 09:00 น. วันจันทร์ถึงวันศุกร์วันสุดท้ายของเดือน
+cron 0 9 * 12 fri#2
+   at 09:00, the second Friday of the month in December
+   เวลา 09:00 น. วันศุกร์ที่ 2 ของเดือน ในเดือนธันวาคม
+cron 0 9 */10 * *
+   at 09:00, day 1, 11, 21, 31 of the month
+   เวลา 09:00 น. วันที่ 1, 11, 21, 31 ของเดือน
+cron */7 * * * *
+   at minute 0, 7, 14, 21, 28, 35, 42, 49, 56 of every hour
+   ที่นาที 0, 7, 14, 21, 28, 35, 42, 49, 56 ของทุกชั่วโมง
+@hourly
+   every hour
+   ทุกชั่วโมง
+@daily
+   at 00:00, every day
+   เวลา 00:00 น. ทุกวัน
+@weekly
+   at 00:00, Sunday
+   เวลา 00:00 น. วันอาทิตย์
+@monthly
+   at 00:00, day 1 of the month
+   เวลา 00:00 น. วันที่ 1 ของเดือน
+@yearly
+   at 00:00, day 1 of the month in January
+   เวลา 00:00 น. วันที่ 1 ของเดือน ในเดือนมกราคม
+every 15m on mon-fri between 09:00 and 17:00 except 12:00-13:00
+   every 15 minutes, on Monday to Friday, between 09:00 and 17:00, except 12:00 to 13:00
+   ทุก 15 นาที เฉพาะวันจันทร์ถึงวันศุกร์ ระหว่าง 09:00 ถึง 17:00 น. ยกเว้น 12:00 ถึง 13:00 น.
+daily 09:00 except sat,sun,2026-12-25,12-31,holidays
+   at 09:00, every day, except Saturday, Sunday, 25 December 2026, 31 December, holidays
+   เวลา 09:00 น. ทุกวัน ยกเว้น วันเสาร์, วันอาทิตย์, 25 ธันวาคม 2569, 31 ธันวาคม, วันหยุด
+every 2d from 2026-12-14 09:00 until 2027-01-31
+   every 2 days, from 14 December 2026 09:00, until 31 January 2027
+   ทุก 2 วัน ตั้งแต่วันที่ 14 ธันวาคม 2569 เวลา 09:00 น. จนถึงวันที่ 31 มกราคม 2570
+daily 09:00 on workdays until 2027-01-31 12:00 max 1
+   at 09:00, on working days, until 31 January 2027 12:00, at most 1 time
+   เวลา 09:00 น. ในวันทำงาน จนถึงวันที่ 31 มกราคม 2570 เวลา 12:00 น. ไม่เกิน 1 ครั้ง
+daily 09:00 random 5m max 10 zone +07:00
+   at 09:00, every day, at most 10 times, up to 5 minutes later by chance, in the time of UTC+07:00
+   เวลา 09:00 น. ทุกวัน ไม่เกิน 10 ครั้ง ช้าลงแบบสุ่มไม่เกิน 5 นาที ตามเวลา UTC+07:00
+daily 09:00 zone utc
+   at 09:00, every day, in the time of UTC
+   เวลา 09:00 น. ทุกวัน ตามเวลา UTC
+daily 09:00 zone -03:30
+   at 09:00, every day, in the time of UTC-03:30
+   เวลา 09:00 น. ทุกวัน ตามเวลา UTC-03:30
+[] the time is like 09:00 (hours and minutes)

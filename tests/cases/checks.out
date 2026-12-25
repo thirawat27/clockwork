@@ -1,0 +1,15 @@
+
+Dates
+  ok    Dates > a month after the last day of a month
+  ok    Dates > adding and counting go together
+  ok    Dates > ISO weeks around the new year
+
+Rules
+  ok    Rules > a rule that is not right says why
+  ok    Rules > the last Friday of the month, five times
+  ok    Rules > words in two languages
+
+Jobs
+  ok    Jobs > a failure is tried again
+
+7 tests: 7 passed (143 checks)

@@ -1,13 +1,18 @@
 [package]
 name = "clockwork"
-version = "0.1.1"
+version = "1.0.0"
 description = "Jobs that run on a schedule as plain BASIC statements: intervals, times of day, weekdays, cron lines and one-time jobs, with the next run times and a clock of your own for tests"
 license = "MIT"
 repository = "https://github.com/thirawat27/clockwork"
 homepage = "https://github.com/thirawat27/clockwork"
 keywords = ["scheduler", "cron", "jobs", "timer", "automation"]
-qbnex = ">=2.6.2"
+qbnex = ">=2.7.0"
 abi = 1
 
 [modules]
 clockwork = "bas/clockwork.bas"
+clockwork_files = "bas/clockwork_files.bas"
+clockwork_words = "bas/clockwork_words.bas"
+
+[dependencies]
+siamtext = "^1.0.0"

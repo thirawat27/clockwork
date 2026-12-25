@@ -1,0 +1,26 @@
+ 90  90  0  10.5  100.5  105.5  5 
+ 180  60  0  0  0  0 
+another clock: 180  180 -1  0 
+ 0 
+real:-1 
+over midnight:-1 
+-- holidays
+2026-12-31 09:00:00 2026-12-31 10:00:00
+-1 2027-01-04 09:00:00 2027-01-03 10:00:00
+วันสิ้นปี|ปีใหม่ 2570|วันขึ้นปีใหม่||
+ 0 -1  0 -1  0  0 -1 
+ 0 clockwork-holidays.tmp: line 2 does not begin with a date like 2026-04-13 or 12-31 0 
+ 0 there is no file clockwork-holidays.tmp
+last day
+2026-12-31 09:00:00 0 
+-- by chance
+wrong 0 both halves-1 days 198 RND is as it was-1 
+-- many jobs, with a text
+ 300 text 1|text 300||-1  0 the time after in ends with s, m, h or d| 0  0 
+text 1| 300 text 2 0 
+ 4096  0 more than 4096 jobs-1 
+-- a clock a hair before the run does not give it twice
+-1  0  1 2026-12-15 09:00:00
+count 2026-12-14 09:00:00 1 
+count 2026-12-14 10:00:00 2 
+[]

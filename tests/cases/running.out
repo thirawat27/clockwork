@@ -1,0 +1,68 @@
+-- try again: 1m, 2m, 4m, then failed for good
+2026-12-14 08:10:00 send 1  next [2026-12-14 08:11:00] failed 1 no answer 1
+2026-12-14 08:11:00 send 2  next [2026-12-14 08:13:00] failed 2 no answer 2
+2026-12-14 08:13:00 send 3  next [2026-12-14 08:17:00] failed 3 no answer 3
+2026-12-14 08:17:00 send 4  next [] failed 4 no answer 4
+2026-12-14 08:17:00 alarm 1 
+2026-12-14 08:17:00 log 1 
+ 4  1  0  1  ok []
+-- the second try works; the rule goes on; a wait past the next run is left out
+09:00 a 1  failed, next 2026-12-14 09:20:00 2026-12-14 10:00:00
+09:20 a 2 
+09:20 b 1 
+09:20 c 1 
+10:00 a 1  failed, next 2026-12-14 10:20:00 2026-12-14 11:00:00
+10:20 a 2  failed, next 2026-12-14 11:00:00 
+11:00 a 1  failed, next 2026-12-14 11:20:00 
+11:20 a 2  failed, next 2026-12-14 12:40:00 
+12:40 a 3  failed, next 2026-12-14 18:00:00 
+18:00 a 4  failed, next 2026-12-15 15:20:00 
+15:20 a 5  failed, next 2026-12-16 15:20:00 
+15:20 a 6  failed, next  
+ 1 2026-12-16 15:20:00  a  failed
+ 2 2026-12-15 15:20:00  a  failed
+ 3 2026-12-14 18:00:00  a  failed
+ 4 2026-12-14 12:40:00  a  failed
+ 5 2026-12-14 11:20:00  a  failed
+ 6 2026-12-14 11:00:00  a  failed
+ 7 2026-12-14 10:20:00  a  failed
+ 8 2026-12-14 10:00:00  a  failed
+ 9 2026-12-14 09:20:00  c  ok
+ 10 2026-12-14 09:20:00  b  ok
+ 11 2026-12-14 09:20:00  a  ok  fine
+ 12 2026-12-14 09:00:00  a  failed
+ 13 2026-12-14 08:17:00  log  ok
+ 14 2026-12-14 08:17:00  alarm  ok
+ 15 2026-12-14 08:17:00  send  failed  no answer 4
+ 16 2026-12-14 08:13:00  send  failed  no answer 3
+ 17 2026-12-14 08:11:00  send  failed  no answer 2
+ 18 2026-12-14 08:10:00  send  failed  no answer 1
+ 10 2026-12-14 09:20:00  b  ok||failed||
+-- the highest priority first, then the time, then the order
+mail,night|night||-1  0  0  0 
+high early one low | paused-1 -1  0  0 []
+2026-12-15 09:00:00 0 
+-- the program was busy from 08:00 to 12:30
+once 2026-12-14 09:00:00 late 12600 
+all 2026-12-14 09:00:00 late 12600 
+each 2026-12-14 09:00:00 late 12600 
+all 2026-12-14 10:00:00 late 9000 
+each 2026-12-14 10:00:00 late 9000 
+all 2026-12-14 11:00:00 late 5400 
+two 2026-12-14 11:00:00 late 5400 
+each 2026-12-14 11:00:00 late 5400 
+all 2026-12-14 12:00:00 late 1800 
+two 2026-12-14 12:00:00 late 1800 
+late 2026-12-14 12:00:00 late 1800 
+each 2026-12-14 12:00:00 late 1800 
+phase 2026-12-14 12:00:00 late 1800 
+once 1 ok 2026-12-14 13:00:00 / skip 0 missed 2026-12-14 13:00:00 / all 4 ok 2026-12-14 13:00:00 / two 2 ok 2026-12-14 13:00:00 / late 1 ok 2026-12-14 13:00:00 / each 4 ok 2026-12-14 13:00:00 / phase 1 ok 2026-12-14 12:40:00 / 
+ 1 2026-12-14 09:00:00  skip  missed
+-- late, slow and still busy
+slow started 2 minutes 5 seconds late||
+slow took 11 minutes, more than 5 minutes|slow was still busy when its next run was due|| 660  125 x y z
+ok 0  1  0 660 125 slow 2026-12-14 08:10:00
+none: []
+-- a job by hand, a paused job after another, a job after one that is gone
+ 0 []-1 manual
+hand hand sleeper  0  1  44 

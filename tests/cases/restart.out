@@ -1,0 +1,51 @@
+ 0 there is no file clockwork-restart.tmp
+saved:-1  []
+  report [2026-12-14 09:01:30] runs 1  0 failed 1 no \ paper
+  hourly [2026-12-14 09:00:00] runs 0  0  0 
+  once [] runs 1  0 ok 0 ครั้งเดียว ok
+  other [2026-12-14 10:00:00] runs 0  0  0 
+  stopped [] runs 0 -1  0 
+  added 	\n งาน [2026-12-14 12:00:00] runs 0  0  0 
+  then [] runs 0  0  0 
+  utc [2026-12-14 09:00:00] runs 0  0  0 
+  history 2 2026-12-14 09:00:00  report  failed  no \ paper / 2026-12-14 08:10:00  once  ok  ครั้งเดียว ok
+-- three and a half hours later the program starts again
+-1 
+  report [2026-12-14 09:01:30] runs 1  0 failed 1 no \ paper
+  hourly [2026-12-14 09:00:00] runs 0  0  0 
+  once [] runs 1  0 ok 0 ครั้งเดียว ok
+  other [2026-12-14 23:00:00] runs 0  0  0 
+  new [2026-12-14 13:00:00] runs 0  0  0 
+  stopped [] runs 0 -1  0 
+  added 	\n งาน [2026-12-14 12:00:00] runs 0  0  0 
+  then [] runs 0  0  0 
+  utc [2026-12-14 09:00:00] runs 0  0  0 
+  history 2 2026-12-14 09:00:00  report  failed  no \ paper / 2026-12-14 08:10:00  once  ok  ครั้งเดียว ok
+hourly 2026-12-14 09:00:00 1 
+utc 2026-12-14 09:00:00 1 
+report 2026-12-14 09:01:30 2 
+hourly 2026-12-14 10:00:00 1 
+hourly 2026-12-14 11:00:00 1 
+hourly 2026-12-14 12:00:00 1 
+then 2026-12-14 12:30:00 1 
+added 	\n งาน 2026-12-14 12:00:00 1 
+report 2 2026-12-16 09:00:00 []
+then: manualto:	แอน | ก,ข
+-- files that are not right
+empty: 0  0 clockwork-restart.tmp is not a file of JobSave
+another file: 0  0 clockwork-restart.tmp is not a file of JobSave
+no end: 0  0 clockwork-restart.tmp: line 11: the end of the file is missing
+more: 0  0 clockwork-restart.tmp: line 13: text after the end
+cut line: 0  0 clockwork-restart.tmp: line 3: the number of parts is not right
+rule: 0  0 clockwork-restart.tmp: line 2: the time is like 09:00 (hours and minutes)
+parts: 0  0 clockwork-restart.tmp: line 5: the number of parts is not right
+result: 0  0 clockwork-restart.tmp: line 2: a setting is not right
+number: 0  0 clockwork-restart.tmp: line 2: a number is not right
+factor: 0  0 clockwork-restart.tmp: line 2: a number is not right
+twice: 0  0 clockwork-restart.tmp: line 3: the job is there twice
+setting: 0  0 clockwork-restart.tmp: line 3: a setting is not right
+line: 0  0 clockwork-restart.tmp: line 10: it is not a job or a run
+too many: 0  0 clockwork-restart.tmp: line 4098: more than 4096 jobs
+a circle is left out:-1  8 
+ 0  0 there is no file name
+ 0 
